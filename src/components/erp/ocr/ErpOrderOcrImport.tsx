@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ocrErpOrder } from "@/app/actions/erp-order-ocr";
+import { uploadErpFile } from "@/lib/erp-upload";
 import { Alert } from "@/components/ui";
 import { ErpOcrDropzone } from "@/components/erp/ocr/ErpOcrDropzone";
 import { ErpOcrWarnings } from "@/components/erp/ocr/ErpOcrWarnings";
@@ -40,7 +40,7 @@ export function ErpOrderOcrImport({
       data.set("file", asOcrFile(file));
       data.set("kind", kind);
       if (currentId) data.set("currentId", currentId);
-      const res = await ocrErpOrder(data);
+      const res = await uploadErpFile("order", data);
       if (!res.ok) throw new Error(res.error);
       setResult(res.result);
       const detected = res.result.extracted.detectedKind;

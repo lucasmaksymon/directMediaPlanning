@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ocrErpDocument } from "@/app/actions/erp-ocr";
+import { uploadErpFile } from "@/lib/erp-upload";
 import { Alert } from "@/components/ui";
 import { ErpOcrDropzone } from "@/components/erp/ocr/ErpOcrDropzone";
 import { ocrFormData } from "@/lib/erp-ocr-file";
@@ -27,7 +27,7 @@ export function ErpOcrImport({
     setError(null);
     setPending(true);
     try {
-      const res = await ocrErpDocument(ocrFormData(file, kind, issuedOnly, vatPurchase));
+      const res = await uploadErpFile("document", ocrFormData(file, kind, issuedOnly, vatPurchase));
       if (!res.ok) throw new Error(res.error);
       onResult(res.result);
     } catch (e) {

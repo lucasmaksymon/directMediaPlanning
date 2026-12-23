@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FileText, Paperclip, X } from "lucide-react";
-import { storeErpAttachment } from "@/app/actions/erp-attachment";
+import { uploadErpFile } from "@/lib/erp-upload";
 import { Button, IconButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { asOcrFile, attachmentDisplayName } from "@/lib/erp-ocr-file";
@@ -18,6 +18,7 @@ export function ErpAttach({
 }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -27,12 +28,16 @@ export function ErpAttach({
   async function onPick(files: FileList | File[] | null) {
     const file = files?.[0];
     if (!file) return;
+    setError(null);
     setUploading(true);
     try {
       const data = new FormData();
       data.set("file", asOcrFile(file));
-      const res = await storeErpAttachment(data);
-      if (!res.ok) throw new Error(res.error);
+      const res = await uploadErpFile("attachment", data);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
       setUrl(res.url);
     } finally {
       setUploading(false);
@@ -70,8 +75,8 @@ export function ErpAttach({
           </IconButton>
         </div>
       ) : (
-        <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-          {uploading ? "Subiendo…" : "Sin adjunto"}
+        <p className={cn("min-w-0 flex-1 truncate text-xs", error ? "text-error" : "text-muted-foreground")} title={error ?? undefined}>
+          {uploading ? "Subiendo…" : (error ?? "Sin adjunto")}
         </p>
       )}
       <Button

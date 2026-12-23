@@ -9,12 +9,12 @@ import {
   importOcrSaleInvoices,
   importOcrSaleReceipts,
   importOcrVatPurchaseInvoices,
-  ocrErpDocument,
 } from "@/app/actions/erp-ocr";
 import { Alert, Autocomplete, Badge, Button, Checkbox, Input, Modal, Table, TBody, TD, TH, THead, TR } from "@/components/ui";
 import { ErpOcrDropzone } from "@/components/erp/ocr/ErpOcrDropzone";
 import { cn } from "@/lib/cn";
 import { ocrFormData } from "@/lib/erp-ocr-file";
+import { uploadErpFile } from "@/lib/erp-upload";
 import {
   EMPTY_OCR_CANDIDATES,
   ocrDraftFromMatch,
@@ -201,7 +201,7 @@ export function ErpOcrImportClient({
     });
     setRows((prev) => [...queued.map(({ file: _file, ...row }) => row), ...prev]);
     for (const row of queued) {
-      const res = await ocrErpDocument(ocrFormData(row.file, kind, false, vatPurchase));
+      const res = await uploadErpFile("document", ocrFormData(row.file, kind, false, vatPurchase));
       if (!res.ok) {
         updateRow(row.id, (current) => ({ ...current, status: "error", error: res.error }));
         continue;
